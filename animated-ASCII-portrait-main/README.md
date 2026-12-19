@@ -20,6 +20,12 @@ Follow [@aiwithaarzoo](https://www.instagram.com/aiwithaarzoo/) on Instagram for
 
 That's the whole portrait, live in your browser. Read on to make it permanent and fine-tune it.
 
+## Deploy to Vercel
+
+This is a static site: there is no build step or package install. In Vercel, set the project
+root to the folder containing `index.html`, leave the build command empty, and deploy. If the
+deployment shows a 404, check that the configured root directory contains `index.html`.
+
 ## 2. Make it permanent (so it opens straight to your portrait)
 
 Browsers can't read the pixels of a local image file on their own, so a tiny script bakes
