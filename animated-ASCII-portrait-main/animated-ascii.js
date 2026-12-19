@@ -32,6 +32,7 @@
   const exportControls = document.getElementById("export-controls");
   const pngButton = document.getElementById("download-png");
   const videoButton = document.getElementById("download-video");
+  const soundButton = document.getElementById("toggle-sound");
   let image = null;
   let mediaMode = "image";
   let videoPixelsCanvas = null;
@@ -729,10 +730,13 @@
       image = src;
       mediaMode = "video";
       if (newSettings) settings = newSettings;
-      src.muted = true;
+      src.muted = false;
+      src.volume = 1;
       src.loop = true;
       src.playsInline = true;
-      src.play().catch(() => {});
+      src.play().catch(() => {
+        if (showToast) showToast("Tap <b>Sound on</b> to enable video audio.");
+      });
       startTime = performance.now();
       build();
       return;
@@ -741,6 +745,7 @@
     img.onload = () => {
       image = img;
       mediaMode = "image";
+      if (soundButton) soundButton.hidden = true;
       if (newSettings) settings = newSettings;
       startTime = performance.now();
       build();
@@ -772,6 +777,10 @@
         load(video, mediaSettings);
         if (welcome) welcome.hidden = true;
         if (exportControls) exportControls.hidden = false;
+        if (soundButton) {
+          soundButton.hidden = false;
+          soundButton.textContent = "Mute";
+        }
         showToast("Video loaded. It is now animated live and follows your cursor.");
         setTimeout(() => { if (!calib) showToast(""); }, 8000);
       };
@@ -862,6 +871,21 @@
       return;
     }
     const stream = canvas.captureStream(30);
+    if (mediaMode === "video" && image) {
+      const getSourceStream = typeof image.captureStream === "function"
+        ? () => image.captureStream()
+        : typeof image.mozCaptureStream === "function"
+          ? () => image.mozCaptureStream()
+          : null;
+      if (getSourceStream) {
+        try {
+          const sourceStream = getSourceStream();
+          sourceStream.getAudioTracks().forEach((track) => stream.addTrack(track));
+        } catch (error) {
+          console.warn("Could not add source video audio to the recording.", error);
+        }
+      }
+    }
     const mimeTypes = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
     const mimeType = mimeTypes.find((type) => MediaRecorder.isTypeSupported(type));
     let recorder;
@@ -895,6 +919,14 @@
   }
 
   if (pngButton) pngButton.addEventListener("click", savePng);
+  if (soundButton) soundButton.addEventListener("click", async () => {
+    if (mediaMode !== "video" || !image) return;
+    image.muted = !image.muted;
+    if (!image.muted) {
+      try { await image.play(); } catch (error) { showToast("Browser blocked audio playback. Tap the video sound button again."); }
+    }
+    soundButton.textContent = image.muted ? "Sound on" : "Mute";
+  });
   if (videoButton) videoButton.addEventListener("click", recordVideo);
 
   window.addEventListener("keydown", (e) => {
