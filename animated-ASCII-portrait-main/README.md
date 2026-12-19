@@ -17,7 +17,8 @@ Follow [@aiwithaarzoo](https://www.instagram.com/aiwithaarzoo/) on Instagram for
 3. Sign in with Google, then use **Choose Photo** or **Choose Video** (or drop an image/video onto the page).
    Uploaded videos keep their original sound. Use **Mute** or **Sound on** to control playback.
    Use **Heart Animation** for a separate circular/text heart effect. Enter custom text, then export it
-   as a PNG or WebM video.
+   as a PNG or WebM video. Choose a built-in language or type custom Unicode text in any language/script
+   supported by the device.
 4. Press **`C`**, then click **the eye on the left of the screen**, **the eye on the right**, and
    **the bottom of the chin**. Blinking and eye-tracking switch on.
 

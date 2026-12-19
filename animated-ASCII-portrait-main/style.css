@@ -120,6 +120,12 @@ body[data-theme="paper"] { background: #f2f2f2; }
   flex-basis: 260px;
 }
 .heart-text:focus { border-color: #b93250; box-shadow: 0 0 0 3px rgba(185, 50, 80, 0.14); }
+select.heart-text {
+  appearance: none;
+  cursor: pointer;
+  flex-basis: 260px;
+  font-family: "Segoe UI", "Noto Sans", "Noto Naskh Arabic", "Noto Sans Devanagari", sans-serif;
+}
 .file-picker {
   position: absolute;
   width: 1px;

@@ -16,7 +16,7 @@
   const RAMP = "  .:-~=+*?!7%8@0";   // a space means "leave this spot black"
   const BG_RAMP = " .,:;~-";           // characters for the drifting backdrop
   const SCRAMBLE = "!<>-_\\/[]{}=+*^?#%@$&01";
-  const FONT = "'Courier New', ui-monospace, Menlo, monospace";
+  const FONT = "'Courier New', 'Noto Sans', 'Segoe UI', 'Noto Sans Devanagari', 'Noto Sans Arabic', ui-monospace, monospace";
   const CHAR_ASPECT = 0.6;             // monospace glyph width ÷ height
   const CHAR_SIZE = 8.0;               // a balance of fine detail and smooth playback
   const REVEAL_SECONDS = 3.4;
@@ -35,6 +35,7 @@
   const soundButton = document.getElementById("toggle-sound");
   const heartButton = document.getElementById("heart-mode");
   const heartTextInput = document.getElementById("heart-text");
+  const heartLanguageSelect = document.getElementById("heart-language");
   let image = null;
   let mediaMode = "image";
   let videoPixelsCanvas = null;
@@ -472,7 +473,14 @@
 
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    const compact = heartText.trim().slice(0, 28).toUpperCase() || "I LOVE YOU";
+    const segmentText = (text) => {
+      if (typeof Intl !== "undefined" && Intl.Segmenter) {
+        return Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text), (x) => x.segment);
+      }
+      return Array.from(text);
+    };
+    const compact = segmentText(heartText.trim().slice(0, 80)).slice(0, 80);
+    if (!compact.length) compact.push("I LOVE YOU");
     const fontSize = clamp(Math.min(W, H) * 0.011, 10, 17);
 
     // A repeating phrase follows the exact heart contour.
@@ -998,9 +1006,12 @@
   }
 
   if (pngButton) pngButton.addEventListener("click", savePng);
+  if (heartLanguageSelect) heartLanguageSelect.addEventListener("change", () => {
+    heartTextInput.value = heartLanguageSelect.value;
+  });
   if (heartButton) heartButton.addEventListener("click", () => {
     heartText = heartTextInput && heartTextInput.value.trim()
-      ? heartTextInput.value.trim().toUpperCase()
+      ? heartTextInput.value.trim()
       : "I LOVE YOU";
     mediaMode = "heart";
     image = null;

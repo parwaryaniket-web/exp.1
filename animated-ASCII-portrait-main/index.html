@@ -30,8 +30,74 @@
           <input id="video-picker" class="file-picker" type="file" accept="video/*" disabled />
         </label>
         <button id="heart-mode" class="button heart-button" type="button">Heart Animation</button>
-        <input id="heart-text" class="heart-text" type="text" maxlength="28" value="I LOVE YOU"
-          aria-label="Text shown in the heart animation" />
+        <select id="heart-language" class="heart-text" aria-label="Choose heart language">
+          <option value="I LOVE YOU">English</option>
+          <option value="I LOVE YOU">Hindi - Main tumse pyaar karta hoon</option>
+          <option value="आई लव यू">Hindi - आइ लव यू</option>
+          <option value="मैं तुमसे प्यार करता हूँ">Hindi - मैं तुमसे प्यार करता हूँ</option>
+          <option value="मैं तुमसे प्यार करती हूँ">Hindi - मैं तुमसे प्यार करती हूँ</option>
+          <option value="我爱你">Chinese - Simplified</option>
+          <option value="我愛你">Chinese - Traditional</option>
+          <option value="愛してる">Japanese</option>
+          <option value="사랑해">Korean</option>
+          <option value="أنا أحبك">Arabic</option>
+          <option value="Je t'aime">French</option>
+          <option value="Te amo">Spanish</option>
+          <option value="Eu te amo">Portuguese</option>
+          <option value="Ti amo">Italian</option>
+          <option value="Ich liebe dich">German</option>
+          <option value="Я люблю тебя">Russian</option>
+          <option value="Сайн дуртай">Mongolian</option>
+          <option value="Seni seviyorum">Turkish</option>
+          <option value="Aku mencintaimu">Indonesian</option>
+          <option value="Mahal kita">Filipino</option>
+          <option value="நான் உன்னை காதலிக்கிறேன்">Tamil</option>
+          <option value="నేను నిన్ను ప్రేమిస్తున్నాను">Telugu</option>
+          <option value="ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ">Kannada</option>
+          <option value="ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു">Malayalam</option>
+          <option value="ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ">Punjabi</option>
+          <option value="અહં તને પ્રેમ કરું છું">Gujarati</option>
+          <option value="আমি তোমাকে ভালোবাসি">Bengali</option>
+          <option value="ମୁଁ ତୁମକୁ ଭଲ ପାଏ">Odia</option>
+          <option value="मैं तुज्यावर प्रेम करतो">Marathi</option>
+          <option value="म तिमीलाई माया गर्छु">Nepali</option>
+          <option value="মই আপোনাক ভাল পাওঁ">Assamese</option>
+          <option value="ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦੀ ਹਾਂ">Punjabi (feminine)</option>
+          <option value="මම ඔයාට ආදරෙයි">Sinhala</option>
+          <option value="ฉันรักเธอ">Thai</option>
+          <option value="Anh yêu em">Vietnamese</option>
+          <option value="Tôi yêu bạn">Vietnamese</option>
+          <option value="Kocham Cię">Polish</option>
+          <option value="Miluji tě">Czech</option>
+          <option value="Jag älskar dig">Swedish</option>
+          <option value="Jeg elsker dig">Danish</option>
+          <option value="Jeg elsker deg">Norwegian</option>
+          <option value="Minä rakastan sinua">Finnish</option>
+          <option value="Ma armastan sind">Estonian</option>
+          <option value="Es mīlu tevi">Latvian</option>
+          <option value="Aš tave myliu">Lithuanian</option>
+          <option value="Szeretlek">Hungarian</option>
+          <option value="Volim te">Croatian / Serbian</option>
+          <option value="Обичам те">Bulgarian</option>
+          <option value="Σε αγαπώ">Greek</option>
+          <option value="אני אוהב אותך">Hebrew</option>
+          <option value="Ես քեզ սիրում եմ">Armenian</option>
+          <option value="მან შენს მიყვარხარ">Georgian</option>
+          <option value="Aşkım">Azerbaijani</option>
+          <option value="Men seni söýýärin">Turkmen</option>
+          <option value="Men seni suyemen">Kazakh</option>
+          <option value="Мен сени сүйөм">Kyrgyz</option>
+          <option value="Сені сүйемін">Kazakh</option>
+          <option value="من تو را دوست دارم">Persian</option>
+          <option value="من عاشقتم">Urdu</option>
+          <option value="میں تم سے پیار کرتا ہوں">Urdu</option>
+          <option value="میں تم سے پیار کرتی ہوں">Urdu</option>
+          <option value="ನಾನೆಯ ನಿನ್ನ ಪ್ರೀತಿಸುತ್ತೇನೆ">Kannada</option>
+          <option value="♥">Emoji / Symbol</option>
+        </select>
+        <input id="heart-text" class="heart-text" type="text" maxlength="80"
+          placeholder="Or type any language..." value="I LOVE YOU"
+          aria-label="Custom text shown in the heart animation" />
       </div>
       <p id="auth-status" class="privacy-note" role="status" aria-live="polite">Preparing Google sign-in...</p>
     </section>
