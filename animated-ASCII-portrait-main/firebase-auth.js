@@ -4,8 +4,6 @@ import {
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithPopup,
-  signInWithRedirect,
-  getRedirectResult,
   signOut,
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
@@ -65,16 +63,12 @@ function updateAuthState(user) {
 }
 
 onAuthStateChanged(auth, updateAuthState, showAuthError);
-getRedirectResult(auth).catch(showAuthError);
 
 signInButton.addEventListener("click", async () => {
   signInButton.disabled = true;
   authStatus.textContent = "Connecting to Google...";
   try {
-    const isMobile = window.matchMedia("(max-width: 700px)").matches ||
-      /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    if (isMobile) await signInWithRedirect(auth, provider);
-    else await signInWithPopup(auth, provider);
+    await signInWithPopup(auth, provider);
   } catch (error) {
     showAuthError(error);
   }

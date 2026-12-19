@@ -30,6 +30,8 @@ the Vercel project root to `animated-ASCII-portrait-main` to deploy the app dire
 
 Google sign-in is required before a photo can be selected. Enable the Google provider under
 Firebase Authentication and add your Vercel domain and `localhost` to its authorized domains.
+The app uses popup sign-in on desktop and phones because Vercel-hosted redirect sign-in can be
+blocked by browser cross-site storage protections.
 The web app config in `firebase-auth.js` is public client configuration; never put a service
 account key in this frontend. Signing in does not upload the photo.
 
