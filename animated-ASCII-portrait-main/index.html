@@ -12,69 +12,16 @@
   <canvas id="portrait" aria-label="An animated portrait drawn with ASCII characters"></canvas>
 
   <main id="welcome" hidden>
-    <div class="welcome-shell">
-      <header class="topbar">
-        <a class="brand" href="#" aria-label="Living Type home">
-          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          <span>LIVING TYPE<span class="brand-period">.</span></span>
-        </a>
-        <span class="privacy"><span class="privacy-dot"></span> PRIVATE BY DESIGN</span>
-      </header>
-
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="eyebrow"><span>01</span> &nbsp; A portrait, reimagined</p>
-          <h1 id="hero-title">Your photo,<br />rewritten in <span>light.</span></h1>
-          <p class="intro">A still image becomes something alive. Watch your portrait breathe, blink, and move — one character at a time.</p>
-          <div class="actions">
-            <label class="button">
-              <span>Make your portrait</span>
-              <span class="button-arrow" aria-hidden="true">↗</span>
-              <input id="picker" class="file-picker" type="file" accept="image/*" />
-            </label>
-            <span class="drop-hint">or drop a photo anywhere</span>
-          </div>
-          <p class="privacy-note"><span aria-hidden="true">◈</span> Your image stays right here in your browser. Never uploaded.</p>
-        </div>
-
-        <div class="specimen" aria-hidden="true">
-          <div class="specimen-top">
-            <span><i></i><i></i><i></i></span>
-            <span>PORTRAIT STUDY&nbsp; / &nbsp;001</span>
-          </div>
-          <div class="glyph-field">
-            <span>  .:-=+*#%@@@@%#*+=-:.  </span>
-            <span> .+#@@@@@@@%##%@@@@@@#+. </span>
-            <span>+@@@@@@#+-.      .-+#@@@@@@+</span>
-            <span>#@@@@@*:   .-=++=-.   :*@@@@@#</span>
-            <span>%@@@@+   :#@@@@@@@@#:   +@@@@%</span>
-            <span>@@@@@   +@@@@%##%@@@@+   @@@@@</span>
-            <span>@@@@#  :@@@@=    =@@@@:  #@@@@</span>
-            <span>@@@@#  :@@@@=    =@@@@:  #@@@@</span>
-            <span>@@@@@   +@@@@%##%@@@@+   @@@@@</span>
-            <span>%@@@@+   :#@@@@@@@@#:   +@@@@%</span>
-            <span>#@@@@@*:   .-=++=-.   :*@@@@@#</span>
-            <span>+@@@@@@#+-.      .-+#@@@@@@+</span>
-            <span> .+#@@@@@@@%##%@@@@@@#+. </span>
-            <span>  .:-=+*#%@@@@%#*+=-:.  </span>
-          </div>
-          <div class="specimen-caption">
-            <span class="caption-line"></span>
-            <span>IMPERFECTLY HUMAN. PERFECTLY YOURS.</span>
-          </div>
-          <span class="specimen-index">ASCII / MOTION / 2026</span>
-        </div>
-      </section>
-
-      <footer class="bottom-bar">
-        <span>MADE OF CHARACTERS. MOVED BY YOU.</span>
-        <div class="feature-list">
-          <span>LIVE MOTION</span>
-          <span>NO UPLOADS</span>
-          <span>JUST YOUR BROWSER</span>
-        </div>
-      </footer>
-    </div>
+    <section class="welcome-card" aria-labelledby="welcome-title">
+      <p class="eyebrow">A LITTLE SURPRISE</p>
+      <h1 id="welcome-title">For you</h1>
+      <p class="welcome-copy">I made something small, just for you.<br />Hope it makes you smile.</p>
+      <label class="button">
+        Open it
+        <input id="picker" class="file-picker" type="file" accept="image/*" />
+      </label>
+      <p class="privacy-note">Choose a photo to bring your portrait to life. It stays on your device.</p>
+    </section>
   </main>
 
   <div id="toast" hidden></div>
