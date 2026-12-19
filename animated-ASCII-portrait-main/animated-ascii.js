@@ -457,7 +457,7 @@
   function drawHeart(t, W, H) {
     const cx = W * 0.5 + heartOffset.x;
     const cy = H * 0.46 + heartOffset.y;
-    const scale = Math.min(W, H) * (W < H ? 0.020 : 0.023);
+    const scale = Math.min(W, H) * (W < H ? 0.026 : 0.027);
     const pulse = 1 + Math.sin(t * 2.2) * 0.025 * (reduceMotion ? 0.25 : 1);
 
     ctx.save();
@@ -483,46 +483,54 @@
     if (!compact.length) compact.push("I LOVE YOU");
     const fontSize = clamp(Math.min(W, H) * 0.011, 10, 17);
 
-    // A repeating phrase follows the exact heart contour.
-    const count = clamp(Math.floor(Math.min(W, H) * 0.36), 210, 420);
-    for (let i = 0; i < count; i++) {
-      const u = (i / count) * Math.PI * 2;
-      const reveal = smooth(0, 1.2, t - i / count * 0.8);
-      if (reveal <= 0) continue;
-      const x = 16 * Math.pow(Math.sin(u), 3);
-      const y = -(13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u));
-      const wobble = Math.sin(t * 1.35 + i * 0.19) * 0.8 * (reduceMotion ? 0.2 : 1);
-      const px = cx + (x * scale + wobble) * pulse;
-      const py = cy + (y * scale) * pulse;
-      const char = compact[i % compact.length];
-      ctx.font = `700 ${fontSize}px ${FONT}`;
-      ctx.globalAlpha = reveal * (0.72 + (i % 7) * 0.04);
-      ctx.fillStyle = i % 9 === 0 ? "#ffb0be" : i % 5 === 0 ? "#ff4d70" : "#e51e4d";
-      ctx.fillText(char, px, py);
-    }
-
-    // Concentric text rings give the requested circular, spinning animation.
-    for (let ring = 0; ring < 3; ring++) {
-      const radius = scale * (3.7 + ring * 3.0);
-      const ringCount = 18 + ring * 10;
-      const direction = ring % 2 ? -1 : 1;
-      ctx.font = `600 ${fontSize * 0.86}px ${FONT}`;
-      for (let i = 0; i < ringCount; i++) {
-        const a = i / ringCount * Math.PI * 2 + t * 0.22 * direction + ring * 0.7;
-        const px = cx + Math.cos(a) * radius;
-        const py = cy + Math.sin(a) * radius * 0.82;
-        ctx.globalAlpha = 0.26 - ring * 0.05;
-        ctx.fillStyle = "#ff7895";
-        ctx.fillText(compact[i % compact.length], px, py);
+    // Dense, horizontal repeated phrases fill the classic heart shape.
+    const lineGap = clamp(fontSize * 1.05, 10, 14);
+    const heartText = compact.join(" ");
+    const reveal = smooth(0.2, 2.4, t);
+    ctx.font = `700 ${fontSize}px ${FONT}`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    for (let py = -15.2; py <= 13.2; py += lineGap / (scale * pulse)) {
+      const revealLine = smooth(-15.2, 12.8, py) * reveal;
+      if (revealLine <= 0) continue;
+      const yNorm = py / 16;
+      // Parametric heart width by height; this keeps the top lobes and pointed bottom.
+      const widthNorm = 0.5 * Math.sqrt(Math.max(0, 1 - yNorm * yNorm * 1.08));
+      let leftLimit = -widthNorm, rightLimit = widthNorm;
+      if (py < -5) {
+        leftLimit = -0.82 - py * 0.026;
+        rightLimit = 0.82 + py * 0.026;
+      } else if (py > 6) {
+        const taper = Math.pow((py - 6) / 7.2, 2);
+        leftLimit = -0.82 * (1 - taper);
+        rightLimit = 0.82 * (1 - taper);
+      }
+      const left = cx + leftLimit * scale * pulse * 10;
+      const right = cx + rightLimit * scale * pulse * 10;
+      const available = right - left;
+      if (available < fontSize * 2) continue;
+      const measured = ctx.measureText(heartText).width;
+      const repeatWidth = Math.max(measured + fontSize * 0.65, fontSize * 3);
+      const drift = Math.sin(t * 0.45 + py * 0.21) * (reduceMotion ? 0 : 5);
+      const offset = ((py / (lineGap / (scale * pulse))) % 2) * repeatWidth * 0.35 + drift;
+      let x = left - offset;
+      let index = 0;
+      while (x < right) {
+        ctx.globalAlpha = revealLine * (0.78 + (index % 5) * 0.06);
+        ctx.fillStyle = index % 7 === 0 ? "#ff9eb3" : index % 3 === 0 ? "#ff4169" : "#ef1f4e";
+        ctx.fillText(heartText, x, cy + py * scale * 0.95 * pulse);
+        x += repeatWidth;
+        index++;
       }
     }
 
     ctx.globalAlpha = 1;
-    ctx.font = `800 ${clamp(Math.min(W, H) * 0.026, 18, 34)}px ${FONT}`;
-    ctx.fillStyle = "#ffd1dc";
-    ctx.shadowColor = "rgba(255,55,95,0.75)";
-    ctx.shadowBlur = 18;
-    ctx.fillText("♥", cx, cy - scale * 1.2);
+    ctx.textAlign = "center";
+    ctx.shadowColor = "rgba(255,35,75,0.8)";
+    ctx.shadowBlur = 12;
+    ctx.font = `700 ${fontSize * 1.12}px ${FONT}`;
+    ctx.fillStyle = "#ffb5c4";
+    ctx.fillText(compact[0], cx, cy - scale * 5.8);
     ctx.shadowBlur = 0;
     ctx.restore();
   }
