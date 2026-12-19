@@ -26,7 +26,9 @@
   const ctx = canvas.getContext("2d");
 
   let settings = window.PORTRAIT_SETTINGS || {};
-  let theme = localStorage.getItem("ascii-theme") || "dark"; // "dark" | "paper"
+  let theme = localStorage.getItem("ascii-theme") ||
+    (window.matchMedia("(max-width: 700px)").matches ? "paper" : "dark"); // "dark" | "paper"
+  const themeToggle = document.getElementById("theme-toggle");
   let image = null;
   let cells = [];        // every visible character of the portrait
   let grid = [];         // grid[row][col] -> cell or null
@@ -317,6 +319,11 @@
   // Character + colour for every cell depend on the theme.
   function applyTheme() {
     document.body.dataset.theme = theme;
+    if (themeToggle) {
+      themeToggle.hidden = !image;
+      themeToggle.textContent = theme === "dark" ? "Light mode" : "Dark mode";
+      themeToggle.setAttribute("aria-label", `Switch to ${theme === "dark" ? "light" : "dark"} mode`);
+    }
     for (const cell of cells) {
       const { lum, R, G, B } = cell;
       // High contrast: shadows thin out, skin and highlights become bright solid glyphs.
@@ -346,6 +353,11 @@
     g.putImageData(img, 0, 0);
     grain = ctx.createPattern(grain, "repeat");
   }
+  if (themeToggle) themeToggle.addEventListener("click", () => {
+    theme = theme === "dark" ? "paper" : "dark";
+    localStorage.setItem("ascii-theme", theme);
+    applyTheme();
+  });
 
   // Collect the cells inside each eye so we can blink and move the pupils.
   function buildEyes() {

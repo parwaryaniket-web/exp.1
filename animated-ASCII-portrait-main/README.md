@@ -89,6 +89,7 @@ In `animated-ascii.js` you can also change:
 | `C` | Set-up: click eyes and chin |
 | `D` | Show the photo and all settings as green shapes |
 | `T` | Switch between dark (colour on black) and paper (colour ink on white) |
+| Tap the on-screen theme button | Switch themes on phones without a keyboard |
 | `S` | Save the current frame as a PNG |
 | `R` | Replay the reveal |
 | Drop a photo | Load a different photo instantly |

@@ -116,3 +116,24 @@ body[data-theme="paper"] { background: #f2f2f2; }
   font: 13px/1.5 ui-monospace, Menlo, monospace;
 }
 #toast pre { margin-top: 8px; padding: 8px; background: #000; border-radius: 6px; white-space: pre-wrap; user-select: text; }
+
+#theme-toggle {
+  position: fixed;
+  z-index: 2;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  padding: 9px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  background: rgba(15, 15, 15, 0.78);
+  color: #fff;
+  font: 12px/1.2 Arial, Helvetica, sans-serif;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+#theme-toggle[hidden] { display: none; }
+body[data-theme="paper"] #theme-toggle {
+  border-color: rgba(35, 35, 35, 0.18);
+  background: rgba(255, 255, 255, 0.86);
+  color: #292929;
+}
