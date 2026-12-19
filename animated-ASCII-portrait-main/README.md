@@ -22,9 +22,9 @@ That's the whole portrait, live in your browser. Read on to make it permanent an
 
 ## Deploy to Vercel
 
-This is a static site: there is no build step or package install. In Vercel, set the project
-root to the folder containing `index.html`, leave the build command empty, and deploy. If the
-deployment shows a 404, check that the configured root directory contains `index.html`.
+This is a static site: there is no build step or package install. The repository-root
+`index.html` forwards to the app folder, so the default Vercel root works. Alternatively, set
+the Vercel project root to `animated-ASCII-portrait-main` to deploy the app directly.
 
 ## 2. Make it permanent (so it opens straight to your portrait)
 
