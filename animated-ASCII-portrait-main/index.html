@@ -20,10 +20,16 @@
         <span class="google-mark" aria-hidden="true">G</span>
         Sign in with Google
       </button>
-      <label id="upload-action" class="button" hidden>
-        Open photo or video
-        <input id="picker" class="file-picker" type="file" accept="image/*,video/*" disabled />
-      </label>
+      <div id="upload-action" class="upload-actions" hidden>
+        <label class="button">
+          Choose Photo
+          <input id="photo-picker" class="file-picker" type="file" accept="image/*" disabled />
+        </label>
+        <label class="button video-button">
+          Choose Video
+          <input id="video-picker" class="file-picker" type="file" accept="video/*" disabled />
+        </label>
+      </div>
       <p id="auth-status" class="privacy-note" role="status" aria-live="polite">Preparing Google sign-in...</p>
     </section>
   </main>

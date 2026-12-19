@@ -88,6 +88,18 @@ body[data-theme="paper"] { background: #f2f2f2; }
 .google-button:hover { background: #fff; box-shadow: 0 9px 22px rgba(120, 55, 75, 0.16); }
 .google-button:disabled { cursor: wait; opacity: 0.7; transform: none; }
 .google-mark { color: #4285f4; font: bold 17px/1 Arial, Helvetica, sans-serif; }
+.upload-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.upload-actions[hidden] { display: none; }
+.video-button {
+  background: #4c5a86;
+  box-shadow: 0 8px 20px rgba(76, 90, 134, 0.22);
+}
+.video-button:hover { background: #40507a; }
 .file-picker {
   position: absolute;
   width: 1px;

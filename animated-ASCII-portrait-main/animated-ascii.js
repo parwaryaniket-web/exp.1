@@ -18,7 +18,7 @@
   const SCRAMBLE = "!<>-_\\/[]{}=+*^?#%@$&01";
   const FONT = "'Courier New', ui-monospace, Menlo, monospace";
   const CHAR_ASPECT = 0.6;             // monospace glyph width ÷ height
-  const CHAR_SIZE = 8.5;               // character height in px: smaller = more detail
+  const CHAR_SIZE = 7.5;               // smaller characters produce a sharper portrait
   const REVEAL_SECONDS = 3.4;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -78,7 +78,7 @@
 
   // ---------- Layout: the portrait framed inside the window ----------
   function build() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
     const W = window.innerWidth, H = window.innerHeight;
     canvas.width = W * dpr; canvas.height = H * dpr;
     canvas.style.width = W + "px"; canvas.style.height = H + "px";
@@ -94,7 +94,7 @@
     const sourceHeight = image.videoHeight || image.naturalHeight || image.height;
     const imgAspect = sourceWidth / sourceHeight;
     const portraitH = W >= H ? stage.h * (imgAspect > 1 ? 1.0 : 1.1) : Math.min(stage.h * 0.9, (stage.w * 0.96) / imgAspect);
-    rows = clamp(Math.round(portraitH / CHAR_SIZE), 40, 130);   // chunky but detailed characters
+    rows = clamp(Math.round(portraitH / CHAR_SIZE), 40, 180);   // detailed, with a safe performance ceiling
     cols = Math.round((rows * imgAspect) / CHAR_ASPECT);
     cellH = portraitH / rows; cellW = cellH * CHAR_ASPECT;
     offsetX = stage.x + (stage.w - cols * cellW) / 2;
@@ -364,7 +364,7 @@
   }
 
   function updateVideoFrame(now) {
-    if (mediaMode !== "video" || !image || image.paused || now - lastVideoSample < 70) return;
+    if (mediaMode !== "video" || !image || image.paused || now - lastVideoSample < 33) return;
     lastVideoSample = now;
     if (!videoPixelsCanvas) {
       videoPixelsCanvas = document.createElement("canvas");
@@ -390,10 +390,24 @@
         }
       }
       const base = lumAt(cell.c, cell.r);
-      cell.R = px[j]; cell.G = px[j + 1]; cell.B = px[j + 2];
-      cell.lum = clamp(base + (base - sum / count) * 1.6, 0, 1);
+      const nextR = px[j], nextG = px[j + 1], nextB = px[j + 2];
+      // Temporal smoothing removes one-frame colour flicker, while preserving movement.
+      cell.R = cell.R * 0.55 + nextR * 0.45;
+      cell.G = cell.G * 0.55 + nextG * 0.45;
+      cell.B = cell.B * 0.55 + nextB * 0.45;
+      cell.lum = cell.lum * 0.55 + clamp(base + (base - sum / count) * 1.6, 0, 1) * 0.45;
+
+      const n = clamp(((theme === "dark" ? cell.lum : 1 - cell.lum) - 0.04) / 0.92, 0, 1);
+      const ink = (0.2 + 0.8 * Math.pow(n, 0.85)) * (0.45 + 0.55 * cell.fade);
+      cell.ink = ink;
+      cell.ch = cell.wisp || RAMP[clamp(Math.round(ink * (RAMP.length - 1)), 0, RAMP.length - 1)];
+      const grey = (cell.R + cell.G + cell.B) / 3, sat = 1.35;
+      let r = grey + (cell.R - grey) * sat, g = grey + (cell.G - grey) * sat, b = grey + (cell.B - grey) * sat;
+      const m = Math.max(r, g, b, 1);
+      const value = theme === "dark" ? 120 + ink * 135 : 110 - ink * 100;
+      r = clamp((r / m) * value, 0, 255) | 0; g = clamp((g / m) * value, 0, 255) | 0; b = clamp((b / m) * value, 0, 255) | 0;
+      cell.color = `rgb(${r},${g},${b})`;
     }
-    applyTheme();
   }
   if (themeToggle) themeToggle.addEventListener("click", () => {
     theme = theme === "dark" ? "paper" : "dark";
@@ -772,8 +786,10 @@
   }
   window.addEventListener("dragover", (e) => e.preventDefault());
   window.addEventListener("drop", (e) => { e.preventDefault(); loadFile(e.dataTransfer.files[0]); });
-  const picker = document.getElementById("picker");
-  if (picker) picker.addEventListener("change", () => loadFile(picker.files[0]));
+  const photoPicker = document.getElementById("photo-picker");
+  const videoPicker = document.getElementById("video-picker");
+  if (photoPicker) photoPicker.addEventListener("change", () => loadFile(photoPicker.files[0]));
+  if (videoPicker) videoPicker.addEventListener("change", () => loadFile(videoPicker.files[0]));
 
   // ---------- Set-up mode (press C): click left eye, right eye, chin ----------
   let calib = null;
@@ -841,7 +857,7 @@
       showToast("Browser video recording is not supported here. Use PNG or a Chromium browser.");
       return;
     }
-    const stream = canvas.captureStream(60);
+    const stream = canvas.captureStream(30);
     const mimeTypes = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
     const mimeType = mimeTypes.find((type) => MediaRecorder.isTypeSupported(type));
     let recorder;
