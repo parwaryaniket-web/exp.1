@@ -457,7 +457,7 @@
   function drawHeart(t, W, H) {
     const cx = W * 0.5 + heartOffset.x;
     const cy = H * 0.46 + heartOffset.y;
-    const scale = Math.min(W, H) * (W < H ? 0.026 : 0.027);
+    const scale = Math.min(W, H) * 0.017;
     const pulse = 1 + Math.sin(t * 2.2) * 0.025 * (reduceMotion ? 0.25 : 1);
 
     ctx.save();
@@ -483,46 +483,64 @@
     if (!compact.length) compact.push("I LOVE YOU");
     const fontSize = clamp(Math.min(W, H) * 0.011, 10, 17);
 
-    // Dense, horizontal repeated phrases fill the classic heart shape.
+    // Sample the classic heart curve and clip repeated text to its silhouette.
     const lineGap = clamp(fontSize * 1.05, 10, 14);
-    const heartText = compact.join(" ");
-    const reveal = smooth(0.2, 2.4, t);
+    const phrase = compact.join(" ");
     ctx.font = `700 ${fontSize}px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    for (let py = -15.2; py <= 13.2; py += lineGap / (scale * pulse)) {
-      const revealLine = smooth(-15.2, 12.8, py) * reveal;
-      if (revealLine <= 0) continue;
-      const yNorm = py / 16;
-      // Parametric heart width by height; this keeps the top lobes and pointed bottom.
-      const widthNorm = 0.5 * Math.sqrt(Math.max(0, 1 - yNorm * yNorm * 1.08));
-      let leftLimit = -widthNorm, rightLimit = widthNorm;
-      if (py < -5) {
-        leftLimit = -0.82 - py * 0.026;
-        rightLimit = 0.82 + py * 0.026;
-      } else if (py > 6) {
-        const taper = Math.pow((py - 6) / 7.2, 2);
-        leftLimit = -0.82 * (1 - taper);
-        rightLimit = 0.82 * (1 - taper);
+    const outline = [];
+    for (let i = 0; i <= 240; i++) {
+      const u = (i / 240) * Math.PI * 2;
+      outline.push({
+        x: 16 * Math.pow(Math.sin(u), 3),
+        y: -(13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)),
+      });
+    }
+    const minY = Math.min(...outline.map((point) => point.y));
+    const maxY = Math.max(...outline.map((point) => point.y));
+    ctx.save();
+    ctx.beginPath();
+    outline.forEach((point, index) => {
+      const x = cx + point.x * scale * pulse;
+      const y = cy + point.y * scale * pulse;
+      if (index === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.clip();
+
+    for (let py = minY; py <= maxY; py += lineGap / (scale * pulse)) {
+      const intersections = [];
+      for (let i = 0; i < outline.length - 1; i++) {
+        const a = outline[i], b = outline[i + 1];
+        if ((a.y <= py && b.y > py) || (b.y <= py && a.y > py)) {
+          const ratio = (py - a.y) / (b.y - a.y);
+          intersections.push(a.x + (b.x - a.x) * ratio);
+        }
       }
-      const left = cx + leftLimit * scale * pulse * 10;
-      const right = cx + rightLimit * scale * pulse * 10;
+      if (intersections.length < 2) continue;
+      const lineProgress = (py - minY) / (maxY - minY);
+      const revealLine = smooth(0, 0.9, t - lineProgress * 1.4);
+      if (revealLine <= 0) continue;
+      const left = cx + Math.min(...intersections) * scale * pulse;
+      const right = cx + Math.max(...intersections) * scale * pulse;
       const available = right - left;
       if (available < fontSize * 2) continue;
-      const measured = ctx.measureText(heartText).width;
+      const measured = ctx.measureText(phrase).width;
       const repeatWidth = Math.max(measured + fontSize * 0.65, fontSize * 3);
       const drift = Math.sin(t * 0.45 + py * 0.21) * (reduceMotion ? 0 : 5);
-      const offset = ((py / (lineGap / (scale * pulse))) % 2) * repeatWidth * 0.35 + drift;
+      const offset = ((Math.floor(py / (lineGap / (scale * pulse))) % 2) + 2) % 2 * repeatWidth * 0.35 + drift;
       let x = left - offset;
       let index = 0;
       while (x < right) {
         ctx.globalAlpha = revealLine * (0.78 + (index % 5) * 0.06);
         ctx.fillStyle = index % 7 === 0 ? "#ff9eb3" : index % 3 === 0 ? "#ff4169" : "#ef1f4e";
-        ctx.fillText(heartText, x, cy + py * scale * 0.95 * pulse);
+        ctx.fillText(phrase, x, cy + py * scale * pulse);
         x += repeatWidth;
         index++;
       }
     }
+    ctx.restore();
 
     ctx.globalAlpha = 1;
     ctx.textAlign = "center";
