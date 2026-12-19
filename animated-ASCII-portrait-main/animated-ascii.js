@@ -18,7 +18,7 @@
   const SCRAMBLE = "!<>-_\\/[]{}=+*^?#%@$&01";
   const FONT = "'Courier New', ui-monospace, Menlo, monospace";
   const CHAR_ASPECT = 0.6;             // monospace glyph width ÷ height
-  const CHAR_SIZE = 7.5;               // smaller characters produce a sharper portrait
+  const CHAR_SIZE = 8.0;               // a balance of fine detail and smooth playback
   const REVEAL_SECONDS = 3.4;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -78,7 +78,7 @@
 
   // ---------- Layout: the portrait framed inside the window ----------
   function build() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const W = window.innerWidth, H = window.innerHeight;
     canvas.width = W * dpr; canvas.height = H * dpr;
     canvas.style.width = W + "px"; canvas.style.height = H + "px";
@@ -343,11 +343,13 @@
       cell.ch = cell.wisp || RAMP[clamp(Math.round(ink * (RAMP.length - 1)), 0, RAMP.length - 1)];
 
       // Colour: the photo's own colour, a little more saturated, at the brightness of the tone.
-      const grey = (R + G + B) / 3, sat = 1.35;
+      const grey = (R + G + B) / 3, sat = 1.7;
       let r = grey + (R - grey) * sat, g = grey + (G - grey) * sat, b = grey + (B - grey) * sat;
-      const m = Math.max(r, g, b, 1);
-      const value = theme === "dark" ? 120 + ink * 135 : 110 - ink * 100;
-      r = clamp((r / m) * value, 0, 255) | 0; g = clamp((g / m) * value, 0, 255) | 0; b = clamp((b / m) * value, 0, 255) | 0;
+      r = clamp(r, 0, 255); g = clamp(g, 0, 255); b = clamp(b, 0, 255);
+      const sourceAverage = (r + g + b) / 3;
+      const value = theme === "dark" ? 145 + ink * 110 : 155 - ink * 75;
+      const scale = sourceAverage > 1 ? value / sourceAverage : 0;
+      r = clamp(r * scale, 0, 255) | 0; g = clamp(g * scale, 0, 255) | 0; b = clamp(b * scale, 0, 255) | 0;
       cell.color = `rgb(${r},${g},${b})`;
     }
     // Film grain texture, made once.
@@ -392,20 +394,22 @@
       const base = lumAt(cell.c, cell.r);
       const nextR = px[j], nextG = px[j + 1], nextB = px[j + 2];
       // Temporal smoothing removes one-frame colour flicker, while preserving movement.
-      cell.R = cell.R * 0.55 + nextR * 0.45;
-      cell.G = cell.G * 0.55 + nextG * 0.45;
-      cell.B = cell.B * 0.55 + nextB * 0.45;
-      cell.lum = cell.lum * 0.55 + clamp(base + (base - sum / count) * 1.6, 0, 1) * 0.45;
+      cell.R = cell.R * 0.35 + nextR * 0.65;
+      cell.G = cell.G * 0.35 + nextG * 0.65;
+      cell.B = cell.B * 0.35 + nextB * 0.65;
+      cell.lum = cell.lum * 0.35 + clamp(base + (base - sum / count) * 1.6, 0, 1) * 0.65;
 
       const n = clamp(((theme === "dark" ? cell.lum : 1 - cell.lum) - 0.04) / 0.92, 0, 1);
       const ink = (0.2 + 0.8 * Math.pow(n, 0.85)) * (0.45 + 0.55 * cell.fade);
       cell.ink = ink;
       cell.ch = cell.wisp || RAMP[clamp(Math.round(ink * (RAMP.length - 1)), 0, RAMP.length - 1)];
-      const grey = (cell.R + cell.G + cell.B) / 3, sat = 1.35;
+      const grey = (cell.R + cell.G + cell.B) / 3, sat = 1.7;
       let r = grey + (cell.R - grey) * sat, g = grey + (cell.G - grey) * sat, b = grey + (cell.B - grey) * sat;
-      const m = Math.max(r, g, b, 1);
-      const value = theme === "dark" ? 120 + ink * 135 : 110 - ink * 100;
-      r = clamp((r / m) * value, 0, 255) | 0; g = clamp((g / m) * value, 0, 255) | 0; b = clamp((b / m) * value, 0, 255) | 0;
+      r = clamp(r, 0, 255); g = clamp(g, 0, 255); b = clamp(b, 0, 255);
+      const sourceAverage = (r + g + b) / 3;
+      const value = theme === "dark" ? 145 + ink * 110 : 155 - ink * 75;
+      const scale = sourceAverage > 1 ? value / sourceAverage : 0;
+      r = clamp(r * scale, 0, 255) | 0; g = clamp(g * scale, 0, 255) | 0; b = clamp(b * scale, 0, 255) | 0;
       cell.color = `rgb(${r},${g},${b})`;
     }
   }
