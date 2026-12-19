@@ -100,6 +100,26 @@ body[data-theme="paper"] { background: #f2f2f2; }
   box-shadow: 0 8px 20px rgba(76, 90, 134, 0.22);
 }
 .video-button:hover { background: #40507a; }
+.heart-button {
+  background: #b93250;
+  box-shadow: 0 8px 20px rgba(185, 50, 80, 0.24);
+}
+.heart-button:hover { background: #9d263f; }
+.heart-text {
+  width: min(260px, 100%);
+  height: 42px;
+  margin: 0 auto;
+  padding: 10px 14px;
+  border: 1px solid #e5b9c4;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #542b3d;
+  text-align: center;
+  font: 600 13px/1 Arial, Helvetica, sans-serif;
+  outline: none;
+  flex-basis: 260px;
+}
+.heart-text:focus { border-color: #b93250; box-shadow: 0 0 0 3px rgba(185, 50, 80, 0.14); }
 .file-picker {
   position: absolute;
   width: 1px;

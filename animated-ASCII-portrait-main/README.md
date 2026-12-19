@@ -16,6 +16,8 @@ Follow [@aiwithaarzoo](https://www.instagram.com/aiwithaarzoo/) on Instagram for
 2. In this folder, run `python -m http.server 8000`, then open `http://localhost:8000`.
 3. Sign in with Google, then use **Choose Photo** or **Choose Video** (or drop an image/video onto the page).
    Uploaded videos keep their original sound. Use **Mute** or **Sound on** to control playback.
+   Use **Heart Animation** for a separate circular/text heart effect. Enter custom text, then export it
+   as a PNG or WebM video.
 4. Press **`C`**, then click **the eye on the left of the screen**, **the eye on the right**, and
    **the bottom of the chin**. Blinking and eye-tracking switch on.
 

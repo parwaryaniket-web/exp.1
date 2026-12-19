@@ -33,11 +33,15 @@
   const pngButton = document.getElementById("download-png");
   const videoButton = document.getElementById("download-video");
   const soundButton = document.getElementById("toggle-sound");
+  const heartButton = document.getElementById("heart-mode");
+  const heartTextInput = document.getElementById("heart-text");
   let image = null;
   let mediaMode = "image";
   let videoPixelsCanvas = null;
   let videoPixelsContext = null;
   let lastVideoSample = 0;
+  let heartText = "I LOVE YOU";
+  const heartOffset = { x: 0, y: 0 };
   let cells = [];        // every visible character of the portrait
   let grid = [];         // grid[row][col] -> cell or null
   let eyes = [];
@@ -449,6 +453,72 @@
     return Math.max(one(local), hash(n, 9) > 0.7 ? one(local - 0.3) : 0);
   }
 
+  function drawHeart(t, W, H) {
+    const cx = W * 0.5 + heartOffset.x;
+    const cy = H * 0.46 + heartOffset.y;
+    const scale = Math.min(W, H) * (W < H ? 0.020 : 0.023);
+    const pulse = 1 + Math.sin(t * 2.2) * 0.025 * (reduceMotion ? 0.25 : 1);
+
+    ctx.save();
+    ctx.fillStyle = "#09070a";
+    ctx.fillRect(0, 0, W, H);
+
+    const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(W, H) * 0.34);
+    glow.addColorStop(0, "rgba(180,25,55,0.16)");
+    glow.addColorStop(0.55, "rgba(100,10,35,0.07)");
+    glow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const compact = heartText.trim().slice(0, 28).toUpperCase() || "I LOVE YOU";
+    const fontSize = clamp(Math.min(W, H) * 0.011, 10, 17);
+
+    // A repeating phrase follows the exact heart contour.
+    const count = clamp(Math.floor(Math.min(W, H) * 0.36), 210, 420);
+    for (let i = 0; i < count; i++) {
+      const u = (i / count) * Math.PI * 2;
+      const reveal = smooth(0, 1.2, t - i / count * 0.8);
+      if (reveal <= 0) continue;
+      const x = 16 * Math.pow(Math.sin(u), 3);
+      const y = -(13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u));
+      const wobble = Math.sin(t * 1.35 + i * 0.19) * 0.8 * (reduceMotion ? 0.2 : 1);
+      const px = cx + (x * scale + wobble) * pulse;
+      const py = cy + (y * scale) * pulse;
+      const char = compact[i % compact.length];
+      ctx.font = `700 ${fontSize}px ${FONT}`;
+      ctx.globalAlpha = reveal * (0.72 + (i % 7) * 0.04);
+      ctx.fillStyle = i % 9 === 0 ? "#ffb0be" : i % 5 === 0 ? "#ff4d70" : "#e51e4d";
+      ctx.fillText(char, px, py);
+    }
+
+    // Concentric text rings give the requested circular, spinning animation.
+    for (let ring = 0; ring < 3; ring++) {
+      const radius = scale * (3.7 + ring * 3.0);
+      const ringCount = 18 + ring * 10;
+      const direction = ring % 2 ? -1 : 1;
+      ctx.font = `600 ${fontSize * 0.86}px ${FONT}`;
+      for (let i = 0; i < ringCount; i++) {
+        const a = i / ringCount * Math.PI * 2 + t * 0.22 * direction + ring * 0.7;
+        const px = cx + Math.cos(a) * radius;
+        const py = cy + Math.sin(a) * radius * 0.82;
+        ctx.globalAlpha = 0.26 - ring * 0.05;
+        ctx.fillStyle = "#ff7895";
+        ctx.fillText(compact[i % compact.length], px, py);
+      }
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.font = `800 ${clamp(Math.min(W, H) * 0.026, 18, 34)}px ${FONT}`;
+    ctx.fillStyle = "#ffd1dc";
+    ctx.shadowColor = "rgba(255,55,95,0.75)";
+    ctx.shadowBlur = 18;
+    ctx.fillText("♥", cx, cy - scale * 1.2);
+    ctx.shadowBlur = 0;
+    ctx.restore();
+  }
+
   // ---------- Draw one frame ----------
   function frame(now) {
     requestAnimationFrame(frame);
@@ -465,6 +535,11 @@
     ctx.beginPath(); ctx.rect(S.x, S.y, S.w, S.h); ctx.clip();
     ctx.fillStyle = dark ? "#050505" : "#f2f2f2";
     ctx.fillRect(S.x, S.y, S.w, S.h);
+    if (mediaMode === "heart") {
+      drawHeart(t, W, H);
+      ctx.restore();
+      return;
+    }
     if (!cells.length) { ctx.restore(); return; }
 
     // Smooth mouse: glide toward the pointer, fade in/out.
@@ -844,6 +919,10 @@
   const setMouse = (x, y) => {
     if (!mouse.active && mouse.presence < 0.05) { mouse.sx = x; mouse.sy = y; }  // no swoop in from far away
     mouse.x = x; mouse.y = y; mouse.active = true;
+    if (mediaMode === "heart") {
+      heartOffset.x += (clamp((x - window.innerWidth * 0.5) * 0.12, -70, 70) - heartOffset.x) * 0.12;
+      heartOffset.y += (clamp((y - window.innerHeight * 0.46) * 0.12, -55, 55) - heartOffset.y) * 0.12;
+    }
   };
   window.addEventListener("pointermove", (e) => setMouse(e.clientX, e.clientY));
   document.addEventListener("pointerleave", () => { mouse.active = false; });
@@ -856,7 +935,7 @@
     ripples.push({ x: e.clientX, y: e.clientY, t: (performance.now() - startTime) / 1000 });
   });
   function savePng() {
-    if (!image) return;
+    if (!image && mediaMode !== "heart") return;
     const dpr = canvas.width / window.innerWidth;
     const out = document.createElement("canvas");
     out.width = Math.round(stage.w * dpr); out.height = Math.round(stage.h * dpr);
@@ -919,6 +998,21 @@
   }
 
   if (pngButton) pngButton.addEventListener("click", savePng);
+  if (heartButton) heartButton.addEventListener("click", () => {
+    heartText = heartTextInput && heartTextInput.value.trim()
+      ? heartTextInput.value.trim().toUpperCase()
+      : "I LOVE YOU";
+    mediaMode = "heart";
+    image = null;
+    cells = [];
+    startTime = performance.now();
+    stage = { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight };
+    if (welcome) welcome.hidden = true;
+    if (soundButton) soundButton.hidden = true;
+    if (exportControls) exportControls.hidden = false;
+    showToast("Heart animation loaded. Move your pointer to move the heart.");
+    setTimeout(() => { if (!calib) showToast(""); }, 7000);
+  });
   if (soundButton) soundButton.addEventListener("click", async () => {
     if (mediaMode !== "video" || !image) return;
     image.muted = !image.muted;
