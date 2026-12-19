@@ -168,6 +168,26 @@ select.heart-text {
 }
 #toast pre { margin-top: 8px; padding: 8px; background: #000; border-radius: 6px; white-space: pre-wrap; user-select: text; }
 
+#ascii-library-link {
+  position: fixed;
+  z-index: 2;
+  left: max(14px, env(safe-area-inset-left));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  background: rgba(15, 15, 15, 0.78);
+  color: #fff;
+  font: 12px/1.2 Arial, Helvetica, sans-serif;
+  text-decoration: none;
+  backdrop-filter: blur(8px);
+}
+body[data-theme="paper"] #ascii-library-link {
+  border-color: rgba(35, 35, 35, 0.18);
+  background: rgba(255, 255, 255, 0.86);
+  color: #292929;
+}
+
 #theme-toggle {
   position: fixed;
   z-index: 2;

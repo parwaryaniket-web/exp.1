@@ -23,6 +23,13 @@ Follow [@aiwithaarzoo](https://www.instagram.com/aiwithaarzoo/) on Instagram for
 
 That's the whole portrait, live in your browser. Read on to make it permanent and fine-tune it.
 
+## Original ASCII art studio
+
+Select **Explore ASCII Art** on the portrait page to open a small set of original animated
+scenes. The artwork is generated locally in the browser with JavaScript; there are no external
+art libraries, image assets, installs, or sign-in requirements. Pick a scene, change its character
+set and motion speed, pause it, or copy the current frame.
+
 ## Deploy to Vercel
 
 This is a static site: there is no build step or package install. The repository-root

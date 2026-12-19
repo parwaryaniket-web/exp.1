@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#090b10" />
+  <meta name="description" content="Original animated ASCII scenes, generated live in your browser." />
+  <title>Text Garden — Living Type</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="back-link" href="../index.html">← Living Type</a>
+    <span class="header-mark">AN ORIGINAL ASCII STUDIO</span>
+  </header>
+
+  <main>
+    <section class="intro">
+      <p class="eyebrow">A SMALL WORLD, MADE OF CHARACTERS</p>
+      <h1>Text can be <span>alive.</span></h1>
+      <p class="intro-copy">Choose a scene and watch it grow, one character at a time. Every frame is drawn right here in your browser.</p>
+    </section>
+
+    <section class="studio" aria-label="Animated ASCII art studio">
+      <div id="art-stage" class="art-stage">
+        <div class="stage-topline">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="scene-label">ORBITAL BLOOM</span>
+          <span id="frame-label" class="frame-label">LIVE FRAME</span>
+        </div>
+        <pre id="art-output" aria-label="Original animated ASCII artwork" aria-live="off">       .     .            *
+              .    .
+     *              .       .
+              .
+         .          *</pre>
+      </div>
+
+      <div class="studio-controls">
+        <div class="scene-copy">
+          <p id="scene-kicker" class="scene-kicker">GENERATIVE SCENE 01</p>
+          <h2 id="scene-title">Orbital Bloom</h2>
+          <p id="scene-description">A tiny sun gathers its own rings while a bright world drifts by.</p>
+        </div>
+        <div class="control-row">
+          <label class="control-field">
+            Character set
+            <select id="charset-select">
+              <option value="classic">Classic</option>
+              <option value="soft">Soft</option>
+              <option value="minimal">Minimal</option>
+              <option value="binary">Binary</option>
+            </select>
+          </label>
+          <label class="control-field speed-control">
+            Motion
+            <input id="speed-range" type="range" min="5" max="24" value="12" />
+            <span id="speed-value">12 fps</span>
+          </label>
+        </div>
+        <div class="action-row">
+          <button id="pause-button" class="action-button" type="button">Pause</button>
+          <button id="shuffle-button" class="action-button secondary" type="button">Surprise me</button>
+          <button id="copy-button" class="action-button secondary" type="button">Copy frame</button>
+        </div>
+        <p id="studio-status" class="studio-status" role="status" aria-live="polite">A new frame appears as the scene moves.</p>
+      </div>
+    </section>
+
+    <section class="scene-section" aria-labelledby="scene-list-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">PICK A SCENE</p>
+          <h2 id="scene-list-title">Four little experiments</h2>
+        </div>
+        <p class="section-note">Made from scratch with simple shapes, waves, and a little randomness.</p>
+      </div>
+      <div id="scene-list" class="scene-list"></div>
+    </section>
+
+    <footer>
+      <p>Original generative artwork · No external art files or services required.</p>
+    </footer>
+  </main>
+
+  <script src="gallery.js"></script>
+</body>
+</html>
