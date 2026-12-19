@@ -16,20 +16,29 @@
       <p class="eyebrow">A LITTLE SURPRISE</p>
       <h1 id="welcome-title">For you</h1>
       <p class="welcome-copy">I made something small, just for you.<br />Hope it makes you smile.</p>
-      <label class="button">
+      <button id="google-signin" class="button google-button" type="button" disabled>
+        <span class="google-mark" aria-hidden="true">G</span>
+        Sign in with Google
+      </button>
+      <label id="upload-action" class="button" hidden>
         Open it
-        <input id="picker" class="file-picker" type="file" accept="image/*" />
+        <input id="picker" class="file-picker" type="file" accept="image/*" disabled />
       </label>
-      <p class="privacy-note">Choose a photo to bring your portrait to life. It stays on your device.</p>
+      <p id="auth-status" class="privacy-note" role="status" aria-live="polite">Preparing Google sign-in...</p>
     </section>
   </main>
 
   <div id="toast" hidden></div>
+  <div id="account-controls" hidden>
+    <span id="signed-in-as"></span>
+    <button id="sign-out" type="button">Sign out</button>
+  </div>
   <button id="theme-toggle" type="button" hidden>Light mode</button>
 
   <script src="portrait.js"></script>
   <!-- Your own photo + settings (created by tools/embed-photo.js, never committed) -->
   <script src="my-portrait.js" onerror="this.remove()"></script>
   <script src="animated-ascii.js"></script>
+  <script type="module" src="firebase-auth.js"></script>
 </body>
 </html>

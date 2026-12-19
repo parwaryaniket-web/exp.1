@@ -3,8 +3,8 @@
 Turn any photo into a **living portrait made of glowing ASCII characters**: it breathes,
 blinks, follows your cursor with its eyes, and its hair blows in the wind, strand by strand.
 
-Plain HTML + CSS + JavaScript on a `<canvas>`. No libraries, no build step, no install, no
-server, and **your photo never leaves your computer**.
+Plain HTML + CSS + JavaScript on a `<canvas>`. There is no build step or npm install; Firebase
+Authentication loads from Google's CDN for Google sign-in. **Your photo never leaves your computer.**
 
 Follow [@aiwithaarzoo](https://www.instagram.com/aiwithaarzoo/) on Instagram for more AI builds like this.
 
@@ -13,8 +13,8 @@ Follow [@aiwithaarzoo](https://www.instagram.com/aiwithaarzoo/) on Instagram for
 ## 1. Try it in 30 seconds
 
 1. Download this repo (**Code → Download ZIP**, then unzip) or `git clone` it.
-2. Double-click **`index.html`** to open it in Chrome, Edge, Firefox or Safari.
-3. Click **Choose a photo** (or drop a photo onto the page).
+2. In this folder, run `python -m http.server 8000`, then open `http://localhost:8000`.
+3. Sign in with Google, then click **Open it** (or drop a photo onto the page).
 4. Press **`C`**, then click **the eye on the left of the screen**, **the eye on the right**, and
    **the bottom of the chin**. Blinking and eye-tracking switch on.
 
@@ -25,6 +25,13 @@ That's the whole portrait, live in your browser. Read on to make it permanent an
 This is a static site: there is no build step or package install. The repository-root
 `index.html` forwards to the app folder, so the default Vercel root works. Alternatively, set
 the Vercel project root to `animated-ASCII-portrait-main` to deploy the app directly.
+
+## Google sign-in
+
+Google sign-in is required before a photo can be selected. Enable the Google provider under
+Firebase Authentication and add your Vercel domain and `localhost` to its authorized domains.
+The web app config in `firebase-auth.js` is public client configuration; never put a service
+account key in this frontend. Signing in does not upload the photo.
 
 ## 2. Make it permanent (so it opens straight to your portrait)
 

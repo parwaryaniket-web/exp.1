@@ -682,6 +682,11 @@
 
   function loadFile(file) {
     if (!file || !file.type.startsWith("image/")) return;
+    if (!window.PORTRAIT_AUTH_USER) {
+      const authStatus = document.getElementById("auth-status");
+      if (authStatus) authStatus.textContent = "Sign in with Google before choosing a photo.";
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       // A new photo: keep the wind/clothing defaults, but eyes and hand are unknown until set up.

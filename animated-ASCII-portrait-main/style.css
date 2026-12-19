@@ -75,6 +75,19 @@ body[data-theme="paper"] { background: #f2f2f2; }
   box-shadow: 0 11px 24px rgba(188, 77, 111, 0.28);
 }
 .button:focus-within { outline: 3px solid #8e3e5b; outline-offset: 4px; }
+#google-signin[hidden], #upload-action[hidden], #account-controls[hidden] { display: none; }
+.google-button {
+  gap: 10px;
+  min-width: 196px;
+  border: 1px solid #e8c6d0;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 7px 18px rgba(120, 55, 75, 0.1);
+  color: #542b3d;
+  font-weight: 600;
+}
+.google-button:hover { background: #fff; box-shadow: 0 9px 22px rgba(120, 55, 75, 0.16); }
+.google-button:disabled { cursor: wait; opacity: 0.7; transform: none; }
+.google-mark { color: #4285f4; font: bold 17px/1 Arial, Helvetica, sans-serif; }
 .file-picker {
   position: absolute;
   width: 1px;
@@ -137,3 +150,36 @@ body[data-theme="paper"] #theme-toggle {
   background: rgba(255, 255, 255, 0.86);
   color: #292929;
 }
+#account-controls {
+  position: fixed;
+  z-index: 2;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: min(72vw, 320px);
+  padding: 6px 8px 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(15, 15, 15, 0.78);
+  color: #fff;
+  font: 11px/1.2 Arial, Helvetica, sans-serif;
+  backdrop-filter: blur(8px);
+}
+#signed-in-as { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#sign-out {
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+body[data-theme="paper"] #account-controls {
+  border-color: rgba(35, 35, 35, 0.18);
+  background: rgba(255, 255, 255, 0.86);
+  color: #292929;
+}
+body[data-theme="paper"] #sign-out { background: rgba(0, 0, 0, 0.08); }
