@@ -41,7 +41,17 @@
   let videoPixelsCanvas = null;
   let videoPixelsContext = null;
   let lastVideoSample = 0;
-  let heartText = "I LOVE YOU";
+  let heartText = "__all__";
+  const HEART_PHRASES = [
+    "I LOVE YOU", "मैं तुमसे प्यार करता हूँ", "我爱你", "愛してる", "사랑해",
+    "أنا أحبك", "Je t'aime", "Te amo", "Eu te amo", "Ti amo", "Ich liebe dich",
+    "Я люблю тебя", "Seni seviyorum", "Aku mencintaimu", "Mahal kita",
+    "நான் உன்னை காதலிக்கிறேன்", "నేను నిన్ను ప్రేమిస్తున్నాను",
+    "હું તને પ્રેમ કરું છું", "আমি তোমাকে ভালোবাসি", "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ",
+    "ฉันรักเธอ", "Anh yêu em", "Kocham Cię", "Jag älskar dig",
+    "Σε αγαπώ", "אני אוהב אותך", "من تو را دوست دارم", "میں تم سے پیار کرتا ہوں",
+    "Szeretlek", "Volim te",
+  ];
   const heartOffset = { x: 0, y: 0 };
   let cells = [];        // every visible character of the portrait
   let grid = [];         // grid[row][col] -> cell or null
@@ -479,13 +489,14 @@
       }
       return Array.from(text);
     };
-    const compact = segmentText(heartText.trim().slice(0, 80)).slice(0, 80);
+    const allLanguages = heartText === "__all__";
+    const compact = segmentText((allLanguages ? HEART_PHRASES[0] : heartText).trim().slice(0, 80)).slice(0, 80);
     if (!compact.length) compact.push("I LOVE YOU");
     const fontSize = clamp(Math.min(W, H) * 0.011, 10, 17);
 
     // Sample the classic heart curve and clip repeated text to its silhouette.
     const lineGap = clamp(fontSize * 1.05, 10, 14);
-    const phrase = compact.join(" ");
+    const customPhrase = compact.join("");
     ctx.font = `700 ${fontSize}px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
@@ -509,7 +520,8 @@
     ctx.closePath();
     ctx.clip();
 
-    for (let py = minY; py <= maxY; py += lineGap / (scale * pulse)) {
+    let rowIndex = 0;
+    for (let py = minY; py <= maxY; py += lineGap / (scale * pulse), rowIndex++) {
       const intersections = [];
       for (let i = 0; i < outline.length - 1; i++) {
         const a = outline[i], b = outline[i + 1];
@@ -520,16 +532,17 @@
       }
       if (intersections.length < 2) continue;
       const lineProgress = (py - minY) / (maxY - minY);
-      const revealLine = smooth(0, 0.9, t - lineProgress * 1.4);
+      const revealLine = smooth(0, 1.1, t - lineProgress * 6.5);
       if (revealLine <= 0) continue;
       const left = cx + Math.min(...intersections) * scale * pulse;
       const right = cx + Math.max(...intersections) * scale * pulse;
       const available = right - left;
       if (available < fontSize * 2) continue;
+      const phrase = allLanguages ? HEART_PHRASES[rowIndex % HEART_PHRASES.length] : customPhrase;
       const measured = ctx.measureText(phrase).width;
       const repeatWidth = Math.max(measured + fontSize * 0.65, fontSize * 3);
       const drift = Math.sin(t * 0.45 + py * 0.21) * (reduceMotion ? 0 : 5);
-      const offset = ((Math.floor(py / (lineGap / (scale * pulse))) % 2) + 2) % 2 * repeatWidth * 0.35 + drift;
+      const offset = (rowIndex % 2) * repeatWidth * 0.35 + drift;
       let x = left - offset;
       let index = 0;
       while (x < right) {
@@ -543,13 +556,6 @@
     ctx.restore();
 
     ctx.globalAlpha = 1;
-    ctx.textAlign = "center";
-    ctx.shadowColor = "rgba(255,35,75,0.8)";
-    ctx.shadowBlur = 12;
-    ctx.font = `700 ${fontSize * 1.12}px ${FONT}`;
-    ctx.fillStyle = "#ffb5c4";
-    ctx.fillText(compact[0], cx, cy - scale * 5.8);
-    ctx.shadowBlur = 0;
     ctx.restore();
   }
 
@@ -1033,12 +1039,12 @@
 
   if (pngButton) pngButton.addEventListener("click", savePng);
   if (heartLanguageSelect) heartLanguageSelect.addEventListener("change", () => {
-    heartTextInput.value = heartLanguageSelect.value;
+    heartTextInput.value = heartLanguageSelect.value === "__all__" ? "" : heartLanguageSelect.value;
   });
   if (heartButton) heartButton.addEventListener("click", () => {
     heartText = heartTextInput && heartTextInput.value.trim()
       ? heartTextInput.value.trim()
-      : "I LOVE YOU";
+      : heartLanguageSelect.value;
     mediaMode = "heart";
     image = null;
     cells = [];

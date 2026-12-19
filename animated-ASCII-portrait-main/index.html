@@ -31,6 +31,7 @@
         </label>
         <button id="heart-mode" class="button heart-button" type="button">Heart Animation</button>
         <select id="heart-language" class="heart-text" aria-label="Choose heart language">
+          <option value="__all__" selected>All languages together</option>
           <option value="I LOVE YOU">English</option>
           <option value="I LOVE YOU">Hindi - Main tumse pyaar karta hoon</option>
           <option value="आई लव यू">Hindi - आइ लव यू</option>
@@ -96,7 +97,7 @@
           <option value="♥">Emoji / Symbol</option>
         </select>
         <input id="heart-text" class="heart-text" type="text" maxlength="80"
-          placeholder="Or type any language..." value="I LOVE YOU"
+          placeholder="Or type custom text..."
           aria-label="Custom text shown in the heart animation" />
       </div>
       <p id="auth-status" class="privacy-note" role="status" aria-live="polite">Preparing Google sign-in...</p>
