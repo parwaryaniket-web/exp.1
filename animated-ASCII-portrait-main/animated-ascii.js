@@ -18,7 +18,7 @@
   const SCRAMBLE = "!<>-_\\/[]{}=+*^?#%@$&01";
   const FONT = "'Courier New', ui-monospace, Menlo, monospace";
   const CHAR_ASPECT = 0.6;             // monospace glyph width ÷ height
-  const CHAR_SIZE = 9.5;               // character height in px: smaller = more detail
+  const CHAR_SIZE = 8.5;               // character height in px: smaller = more detail
   const REVEAL_SECONDS = 3.4;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -29,7 +29,14 @@
   let theme = localStorage.getItem("ascii-theme") ||
     (window.matchMedia("(max-width: 700px)").matches ? "paper" : "dark"); // "dark" | "paper"
   const themeToggle = document.getElementById("theme-toggle");
+  const exportControls = document.getElementById("export-controls");
+  const pngButton = document.getElementById("download-png");
+  const videoButton = document.getElementById("download-video");
   let image = null;
+  let mediaMode = "image";
+  let videoPixelsCanvas = null;
+  let videoPixelsContext = null;
+  let lastVideoSample = 0;
   let cells = [];        // every visible character of the portrait
   let grid = [];         // grid[row][col] -> cell or null
   let eyes = [];
@@ -71,7 +78,7 @@
 
   // ---------- Layout: the portrait framed inside the window ----------
   function build() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     const W = window.innerWidth, H = window.innerHeight;
     canvas.width = W * dpr; canvas.height = H * dpr;
     canvas.style.width = W + "px"; canvas.style.height = H + "px";
@@ -83,7 +90,9 @@
     stage = { x: 0, y: 0, w: W, h: H };
 
     // Portrait fills the frame height and runs off the bottom edge, like a film close-up.
-    const imgAspect = image.width / image.height;
+    const sourceWidth = image.videoWidth || image.naturalWidth || image.width;
+    const sourceHeight = image.videoHeight || image.naturalHeight || image.height;
+    const imgAspect = sourceWidth / sourceHeight;
     const portraitH = W >= H ? stage.h * (imgAspect > 1 ? 1.0 : 1.1) : Math.min(stage.h * 0.9, (stage.w * 0.96) / imgAspect);
     rows = clamp(Math.round(portraitH / CHAR_SIZE), 40, 130);   // chunky but detailed characters
     cols = Math.round((rows * imgAspect) / CHAR_ASPECT);
@@ -353,6 +362,39 @@
     g.putImageData(img, 0, 0);
     grain = ctx.createPattern(grain, "repeat");
   }
+
+  function updateVideoFrame(now) {
+    if (mediaMode !== "video" || !image || image.paused || now - lastVideoSample < 70) return;
+    lastVideoSample = now;
+    if (!videoPixelsCanvas) {
+      videoPixelsCanvas = document.createElement("canvas");
+      videoPixelsContext = videoPixelsCanvas.getContext("2d", { willReadFrequently: true });
+    }
+    if (videoPixelsCanvas.width !== cols || videoPixelsCanvas.height !== rows) {
+      videoPixelsCanvas.width = cols;
+      videoPixelsCanvas.height = rows;
+    }
+    videoPixelsContext.imageSmoothingQuality = "high";
+    videoPixelsContext.drawImage(image, 0, 0, cols, rows);
+    const px = videoPixelsContext.getImageData(0, 0, cols, rows).data;
+    const lumAt = (c, r) => {
+      const j = (clamp(r, 0, rows - 1) * cols + clamp(c, 0, cols - 1)) * 4;
+      return (0.299 * px[j] + 0.587 * px[j + 1] + 0.114 * px[j + 2]) / 255;
+    };
+    for (const cell of cells) {
+      const j = (cell.r * cols + cell.c) * 4;
+      let sum = 0, count = 0;
+      for (let y = cell.r - 2; y <= cell.r + 2; y++) {
+        for (let x = cell.c - 4; x <= cell.c + 4; x++) {
+          sum += lumAt(x, y); count++;
+        }
+      }
+      const base = lumAt(cell.c, cell.r);
+      cell.R = px[j]; cell.G = px[j + 1]; cell.B = px[j + 2];
+      cell.lum = clamp(base + (base - sum / count) * 1.6, 0, 1);
+    }
+    applyTheme();
+  }
   if (themeToggle) themeToggle.addEventListener("click", () => {
     theme = theme === "dark" ? "paper" : "dark";
     localStorage.setItem("ascii-theme", theme);
@@ -391,6 +433,7 @@
   // ---------- Draw one frame ----------
   function frame(now) {
     requestAnimationFrame(frame);
+    updateVideoFrame(now);
     const W = window.innerWidth, H = window.innerHeight;
     const t = (now - startTime) / 1000;
     const motion = calib && !calib.done ? 0 : reduceMotion ? 0.2 : 1;   // hold still during set-up
@@ -664,9 +707,22 @@
 
   // ---------- Loading photos ----------
   function load(src, newSettings) {
+    if (src instanceof HTMLVideoElement) {
+      image = src;
+      mediaMode = "video";
+      if (newSettings) settings = newSettings;
+      src.muted = true;
+      src.loop = true;
+      src.playsInline = true;
+      src.play().catch(() => {});
+      startTime = performance.now();
+      build();
+      return;
+    }
     const img = new Image();
     img.onload = () => {
       image = img;
+      mediaMode = "image";
       if (newSettings) settings = newSettings;
       startTime = performance.now();
       build();
@@ -681,18 +737,34 @@
   const showToast = (html) => { toast.innerHTML = html; toast.hidden = !html; };
 
   function loadFile(file) {
-    if (!file || !file.type.startsWith("image/")) return;
+    if (!file || (!file.type.startsWith("image/") && !file.type.startsWith("video/"))) return;
     if (!window.PORTRAIT_AUTH_USER) {
       const authStatus = document.getElementById("auth-status");
       if (authStatus) authStatus.textContent = "Sign in with Google before choosing a photo.";
       return;
     }
+    const base = window.PORTRAIT_SETTINGS || {};
+    const mediaSettings = { face: base.face || { x: 0.5, y: 0.42, w: 0.18, h: 0.28 }, wind: base.wind };
+    if (file.type.startsWith("video/")) {
+      const url = URL.createObjectURL(file);
+      const video = document.createElement("video");
+      video.preload = "auto";
+      video.src = url;
+      video.onloadeddata = () => {
+        load(video, mediaSettings);
+        if (welcome) welcome.hidden = true;
+        if (exportControls) exportControls.hidden = false;
+        showToast("Video loaded. It is now animated live and follows your cursor.");
+        setTimeout(() => { if (!calib) showToast(""); }, 8000);
+      };
+      video.onerror = () => showToast("This video format could not be opened by your browser.");
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
-      // A new photo: keep the wind/clothing defaults, but eyes and hand are unknown until set up.
-      const base = window.PORTRAIT_SETTINGS || {};
-      load(reader.result, { face: base.face || { x: 0.5, y: 0.42, w: 0.18, h: 0.28 }, wind: base.wind });
+      load(reader.result, mediaSettings);
       if (welcome) welcome.hidden = true;
+      if (exportControls) exportControls.hidden = false;
       showToast("Photo loaded. Press <b>C</b> and click your eyes and chin to switch on blinking and eye-tracking.");
       setTimeout(() => { if (!calib) showToast(""); }, 8000);
     };
@@ -720,7 +792,9 @@
     const n = calib.pts.length;
     if (n < 3) { showToast(`Set-up ${n + 1}/3: click ${CALIB_STEPS[n]}.`); return; }
     const [[lx, ly], [rx, ry], [, chinY]] = calib.pts;
-    const dx = Math.abs(rx - lx), eyeY = (ly + ry) / 2, aspect = image.width / image.height;
+    const sourceWidth = image.videoWidth || image.naturalWidth || image.width;
+    const sourceHeight = image.videoHeight || image.naturalHeight || image.height;
+    const dx = Math.abs(rx - lx), eyeY = (ly + ry) / 2, aspect = sourceWidth / sourceHeight;
     const r3 = (v) => Math.round(v * 1000) / 1000;
     const ew = r3(dx * 0.45), eh = r3(dx * 0.45 * aspect * 0.42);
     const eyesSet = [{ x: r3(lx), y: r3(ly), w: ew, h: eh }, { x: r3(rx), y: r3(ry), w: ew, h: eh }];
@@ -752,17 +826,61 @@
     setMouse(e.clientX, e.clientY);
     ripples.push({ x: e.clientX, y: e.clientY, t: (performance.now() - startTime) / 1000 });
   });
+  function savePng() {
+    if (!image) return;
+    const dpr = canvas.width / window.innerWidth;
+    const out = document.createElement("canvas");
+    out.width = Math.round(stage.w * dpr); out.height = Math.round(stage.h * dpr);
+    out.getContext("2d").drawImage(canvas, stage.x * dpr, stage.y * dpr, out.width, out.height, 0, 0, out.width, out.height);
+    const a = document.createElement("a");
+    a.download = "living-type-ascii.png"; a.href = out.toDataURL("image/png"); a.click();
+  }
+
+  function recordVideo() {
+    if (!canvas.captureStream || typeof MediaRecorder === "undefined") {
+      showToast("Browser video recording is not supported here. Use PNG or a Chromium browser.");
+      return;
+    }
+    const stream = canvas.captureStream(60);
+    const mimeTypes = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+    const mimeType = mimeTypes.find((type) => MediaRecorder.isTypeSupported(type));
+    let recorder;
+    try {
+      recorder = new MediaRecorder(stream, mimeType ? { mimeType, videoBitsPerSecond: 12000000 } : undefined);
+    } catch (error) {
+      showToast("Could not start browser video recording.");
+      return;
+    }
+    const chunks = [];
+    recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+    recorder.onstop = () => {
+      stream.getTracks().forEach((track) => track.stop());
+      const blob = new Blob(chunks, { type: mimeType || "video/webm" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "living-type-ascii.webm"; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      videoButton.disabled = false;
+      videoButton.textContent = "Record video";
+      showToast("Your animated WebM video is ready.");
+    };
+    recorder.start();
+    videoButton.disabled = true;
+    videoButton.textContent = "Recording...";
+    const duration = mediaMode === "video" && isFinite(image.duration)
+      ? Math.min(Math.max(image.duration, 3), 12) * 1000
+      : 8000;
+    if (mediaMode === "video") { image.currentTime = 0; image.play().catch(() => {}); }
+    setTimeout(() => { if (recorder.state !== "inactive") recorder.stop(); }, duration);
+  }
+
+  if (pngButton) pngButton.addEventListener("click", savePng);
+  if (videoButton) videoButton.addEventListener("click", recordVideo);
+
   window.addEventListener("keydown", (e) => {
     const k = e.key.toLowerCase();
     if (k === "t") { theme = theme === "dark" ? "paper" : "dark"; localStorage.setItem("ascii-theme", theme); applyTheme(); }
-    if (k === "s") {   // save the current frame
-      const dpr = canvas.width / window.innerWidth;
-      const out = document.createElement("canvas");
-      out.width = Math.round(stage.w * dpr); out.height = Math.round(stage.h * dpr);
-      out.getContext("2d").drawImage(canvas, stage.x * dpr, stage.y * dpr, out.width, out.height, 0, 0, out.width, out.height);
-      const a = document.createElement("a");
-      a.download = "animated-ascii-portrait.png"; a.href = out.toDataURL("image/png"); a.click();
-    }
+    if (k === "s") savePng();
     if (k === "r") startTime = performance.now();
     if (k === "d") debug = !debug;
     if (k === "c") startCalib();
@@ -772,7 +890,9 @@
   window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(build, 150); });
 
   build();   // size the canvas right away, even before a photo is chosen
-  if (window.PORTRAIT_SRC) load(window.PORTRAIT_SRC);
-  else if (welcome) welcome.hidden = false;   // no photo yet: show the "choose a photo" screen
+  if (window.PORTRAIT_SRC) {
+    load(window.PORTRAIT_SRC);
+    if (exportControls) exportControls.hidden = false;
+  } else if (welcome) welcome.hidden = false;   // no photo yet: show the "choose a photo" screen
   requestAnimationFrame(frame);
 })();

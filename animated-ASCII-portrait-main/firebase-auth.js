@@ -58,8 +58,8 @@ function updateAuthState(user) {
   accountControls.hidden = !user;
   signedInAs.textContent = user ? `Signed in as ${user.displayName || user.email || "Google account"}` : "";
   authStatus.textContent = user
-    ? `Welcome, ${user.displayName || user.email || "Google user"}. Open your portrait when you're ready.`
-    : "Sign in with Google to unlock photo upload.";
+    ? `Welcome, ${user.displayName || user.email || "Google user"}. Open a photo or video when you're ready.`
+    : "Sign in with Google to unlock photo and video upload.";
 }
 
 onAuthStateChanged(auth, updateAuthState, showAuthError);

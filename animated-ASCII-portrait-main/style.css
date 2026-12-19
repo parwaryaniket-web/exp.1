@@ -145,6 +145,39 @@ body[data-theme="paper"] { background: #f2f2f2; }
   backdrop-filter: blur(8px);
 }
 #theme-toggle[hidden] { display: none; }
+#export-controls {
+  position: fixed;
+  z-index: 3;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  display: flex;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(15, 15, 15, 0.78);
+  backdrop-filter: blur(8px);
+}
+#export-controls[hidden] { display: none; }
+#export-controls button {
+  min-height: 34px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  cursor: pointer;
+  font: 11px/1.2 Arial, Helvetica, sans-serif;
+}
+#export-controls button:disabled { cursor: wait; opacity: 0.55; }
+body[data-theme="paper"] #export-controls {
+  border-color: rgba(35, 35, 35, 0.18);
+  background: rgba(255, 255, 255, 0.86);
+}
+body[data-theme="paper"] #export-controls button {
+  background: rgba(0, 0, 0, 0.08);
+  color: #292929;
+}
 body[data-theme="paper"] #theme-toggle {
   border-color: rgba(35, 35, 35, 0.18);
   background: rgba(255, 255, 255, 0.86);

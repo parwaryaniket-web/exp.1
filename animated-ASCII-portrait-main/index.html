@@ -21,8 +21,8 @@
         Sign in with Google
       </button>
       <label id="upload-action" class="button" hidden>
-        Open it
-        <input id="picker" class="file-picker" type="file" accept="image/*" disabled />
+        Open photo or video
+        <input id="picker" class="file-picker" type="file" accept="image/*,video/*" disabled />
       </label>
       <p id="auth-status" class="privacy-note" role="status" aria-live="polite">Preparing Google sign-in...</p>
     </section>
@@ -34,6 +34,10 @@
     <button id="sign-out" type="button">Sign out</button>
   </div>
   <button id="theme-toggle" type="button" hidden>Light mode</button>
+  <div id="export-controls" hidden>
+    <button id="download-png" type="button">PNG</button>
+    <button id="download-video" type="button">Record video</button>
+  </div>
 
   <script src="portrait.js"></script>
   <!-- Your own photo + settings (created by tools/embed-photo.js, never committed) -->
