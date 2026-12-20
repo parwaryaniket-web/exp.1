@@ -117,14 +117,17 @@
       </div>
       <button id="flower-downloads-close" class="flower-downloads-close" type="button" aria-label="Close downloads">Close</button>
     </div>
-    <p class="flower-downloads-intro">Play an animated preview in your browser, or download the original Python file to run locally with Python, NumPy, and Pygame.</p>
+    <p class="flower-downloads-intro">Play the animations rendered from the supplied Python scripts, or download the original source files. Running the Python files locally requires Python, NumPy, and Pygame.</p>
     <section id="flower-player" class="flower-player" aria-label="Animation preview" hidden>
       <div class="flower-player-header">
         <h3 id="flower-player-title"></h3>
         <button id="flower-player-back" class="flower-player-back" type="button">All animations</button>
       </div>
-      <canvas id="flower-player-canvas" width="800" height="500" aria-label="Animated flower artwork preview"></canvas>
+      <div class="flower-player-media">
+        <video id="flower-player-video" muted controls playsinline loop preload="metadata" aria-label="Animation rendered from the original Python script"></video>
+      </div>
       <p id="flower-player-description" class="flower-player-description"></p>
+      <p id="flower-player-status" class="flower-player-status" role="status" aria-live="polite"></p>
     </section>
     <div id="flower-download-list" class="flower-download-list">
       <article class="flower-download-card">
