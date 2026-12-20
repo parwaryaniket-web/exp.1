@@ -187,29 +187,8 @@ body[data-theme="paper"] #ascii-library-link {
   background: rgba(255, 255, 255, 0.86);
   color: #292929;
 }
-#flower-downloads-toggle {
-  position: fixed;
-  z-index: 2;
-  left: max(148px, calc(env(safe-area-inset-left) + 148px));
-  bottom: max(14px, env(safe-area-inset-bottom));
-  display: flex;
-  align-items: center;
-  min-height: 38px;
-  padding: 10px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 999px;
-  background: rgba(15, 15, 15, 0.78);
-  color: #fff;
-  cursor: pointer;
-  font: 12px/1.2 Arial, Helvetica, sans-serif;
-  backdrop-filter: blur(8px);
-}
-#flower-downloads-toggle[hidden] { display: none; }
-body[data-theme="paper"] #flower-downloads-toggle {
-  border-color: rgba(35, 35, 35, 0.18);
-  background: rgba(255, 255, 255, 0.86);
-  color: #292929;
-}
+.flower-open-button { background: #815073; box-shadow: 0 8px 20px rgba(129, 80, 115, 0.24); }
+.flower-open-button:hover { background: #704363; }
 .flower-downloads {
   width: min(680px, calc(100% - 32px));
   max-height: min(82vh, 760px);
@@ -228,11 +207,21 @@ body[data-theme="paper"] #flower-downloads-toggle {
 .flower-downloads h2 { margin: 0; font-size: clamp(20px, 5vw, 27px); letter-spacing: -0.045em; }
 .flower-downloads-intro, .flower-downloads-note { margin: 0; color: #aaa5b1; font-size: 12px; line-height: 1.65; }
 .flower-download-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; overflow-y: auto; }
+.flower-download-list[hidden], .flower-player[hidden] { display: none; }
 .flower-download-card { display: flex; min-height: 92px; align-items: center; justify-content: space-between; gap: 10px; padding: 13px; border: 1px solid #302d38; border-radius: 11px; background: #181820; }
+.flower-download-copy { flex: 1; }
 .flower-download-card h3 { margin: 0; color: #f2edf1; font-size: 12px; }
 .flower-download-card p { margin: 6px 0 0; color: #96919f; font-size: 10px; line-height: 1.45; }
-.flower-download-card a { flex: 0 0 auto; padding: 8px 10px; border: 1px solid #e995b1; border-radius: 999px; background: #e995b1; color: #21131a; font-size: 10px; font-weight: 700; text-decoration: none; }
+.flower-download-actions { display: flex; flex: 0 0 auto; flex-direction: column; gap: 6px; }
+.flower-play-button, .flower-download-card a { min-width: 90px; padding: 8px 10px; border: 1px solid #e995b1; border-radius: 999px; background: #e995b1; color: #21131a; cursor: pointer; font: 700 10px/1 Arial, Helvetica, sans-serif; text-align: center; text-decoration: none; }
+.flower-play-button { border-color: #3a3743; background: #22212c; color: #f2edf1; }
+.flower-play-button:hover { border-color: #e995b1; background: #302634; }
 .flower-download-card a:hover { background: #f2b5c8; }
+.flower-player-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.flower-player-header h3 { margin: 0; color: #f2edf1; font-size: 14px; }
+.flower-player-back { padding: 8px 11px; border: 1px solid #3a3743; border-radius: 999px; background: #191a23; color: #d9d4df; cursor: pointer; font: 11px/1 Arial, Helvetica, sans-serif; }
+#flower-player-canvas { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; border: 1px solid #34303d; border-radius: 12px; background: #080a12; }
+.flower-player-description { margin: 0; color: #aaa5b1; font-size: 11px; line-height: 1.6; }
 .flower-downloads-note code { padding: 2px 5px; border-radius: 4px; background: #191a23; color: #d6a5b7; font: 10px ui-monospace, Menlo, monospace; }
 .flower-downloads-close { flex: 0 0 auto; padding: 8px 11px; border: 1px solid #3a3743; border-radius: 999px; background: #191a23; color: #d9d4df; cursor: pointer; font: 11px/1 Arial, Helvetica, sans-serif; }
 .flower-downloads-close:hover { background: #22212c; }
@@ -328,4 +317,5 @@ body[data-theme="paper"] #sign-out { background: rgba(0, 0, 0, 0.08); }
   .flower-downloads { padding: 19px; }
   .flower-download-list { grid-template-columns: 1fr; }
   .flower-download-card { min-height: 80px; }
+  .flower-download-actions { flex-direction: row; }
 }

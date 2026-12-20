@@ -29,6 +29,9 @@
           Choose Video
           <input id="video-picker" class="file-picker" type="file" accept="video/*" disabled />
         </label>
+        <button id="flower-downloads-toggle" class="button flower-open-button" type="button" aria-haspopup="dialog" aria-controls="flower-downloads">
+          Flower Animations
+        </button>
         <button id="heart-mode" class="button heart-button" type="button">Heart Animation</button>
         <select id="heart-language" class="heart-text" aria-label="Choose heart language">
           <option value="__all__" selected>All languages together</option>
@@ -106,9 +109,6 @@
 
   <div id="toast" hidden></div>
   <a id="ascii-library-link" href="ascii-gallery/index.html">Explore ASCII Art</a>
-  <button id="flower-downloads-toggle" type="button" aria-haspopup="dialog" aria-controls="flower-downloads" hidden>
-    Flower Animations
-  </button>
   <dialog id="flower-downloads" class="flower-downloads" aria-labelledby="flower-downloads-title">
     <div class="flower-downloads-header">
       <div>
@@ -117,27 +117,50 @@
       </div>
       <button id="flower-downloads-close" class="flower-downloads-close" type="button" aria-label="Close downloads">Close</button>
     </div>
-    <p class="flower-downloads-intro">Download a Python animation to run on your computer. Each file needs Python, NumPy, and Pygame.</p>
-    <div class="flower-download-list">
+    <p class="flower-downloads-intro">Play an animated preview in your browser, or download the original Python file to run locally with Python, NumPy, and Pygame.</p>
+    <section id="flower-player" class="flower-player" aria-label="Animation preview" hidden>
+      <div class="flower-player-header">
+        <h3 id="flower-player-title"></h3>
+        <button id="flower-player-back" class="flower-player-back" type="button">All animations</button>
+      </div>
+      <canvas id="flower-player-canvas" width="800" height="500" aria-label="Animated flower artwork preview"></canvas>
+      <p id="flower-player-description" class="flower-player-description"></p>
+    </section>
+    <div id="flower-download-list" class="flower-download-list">
       <article class="flower-download-card">
         <div><h3>Opal Tulips</h3><p>Opalescent tulips unfold in a shimmering garden.</p></div>
-        <a href="ascii-gallery/downloads/opal_tulips.py" download>Download .py</a>
+        <div class="flower-download-actions">
+          <button class="flower-play-button" type="button" data-flower-animation="opal_tulips">Play</button>
+          <a href="ascii-gallery/downloads/opal_tulips.py" download>Download .py</a>
+        </div>
       </article>
       <article class="flower-download-card">
         <div><h3>Moonlit Sakura</h3><p>A sakura bouquet blooms beneath a glowing moon.</p></div>
-        <a href="ascii-gallery/downloads/moonlit_sakura.py" download>Download .py</a>
+        <div class="flower-download-actions">
+          <button class="flower-play-button" type="button" data-flower-animation="moonlit_sakura">Play</button>
+          <a href="ascii-gallery/downloads/moonlit_sakura.py" download>Download .py</a>
+        </div>
       </article>
       <article class="flower-download-card">
         <div><h3>Glowing Lilies</h3><p>Radiant lilies open among sparkling light.</p></div>
-        <a href="ascii-gallery/downloads/glowing_lilies.py" download>Download .py</a>
+        <div class="flower-download-actions">
+          <button class="flower-play-button" type="button" data-flower-animation="glowing_lilies">Play</button>
+          <a href="ascii-gallery/downloads/glowing_lilies.py" download>Download .py</a>
+        </div>
       </article>
       <article class="flower-download-card">
         <div><h3>Tulip Bouquet</h3><p>A hand-tied bouquet gathers tulips and tiny blossoms.</p></div>
-        <a href="ascii-gallery/downloads/tulip_bouquet.py" download>Download .py</a>
+        <div class="flower-download-actions">
+          <button class="flower-play-button" type="button" data-flower-animation="tulip_bouquet">Play</button>
+          <a href="ascii-gallery/downloads/tulip_bouquet.py" download>Download .py</a>
+        </div>
       </article>
       <article class="flower-download-card">
         <div><h3>Love Heart</h3><p>A glowing heart filled with love in many languages.</p></div>
-        <a href="ascii-gallery/downloads/love_heart.py" download>Download .py</a>
+        <div class="flower-download-actions">
+          <button class="flower-play-button" type="button" data-flower-animation="love_heart">Play</button>
+          <a href="ascii-gallery/downloads/love_heart.py" download>Download .py</a>
+        </div>
       </article>
     </div>
     <p class="flower-downloads-note">Install once with <code>python -m pip install numpy pygame</code>, then run a file with <code>python filename.py</code>.</p>
@@ -157,6 +180,7 @@
   <!-- Your own photo + settings (created by tools/embed-photo.js, never committed) -->
   <script src="my-portrait.js" onerror="this.remove()"></script>
   <script src="animated-ascii.js"></script>
+  <script src="flower-animations.js"></script>
   <script type="module" src="firebase-auth.js"></script>
 </body>
 </html>
