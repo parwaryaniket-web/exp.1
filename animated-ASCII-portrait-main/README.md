@@ -35,7 +35,9 @@ Moonlit Sakura, Glowing Lilies, Tulip Bouquet, or Love Heart. The ASCII Art page
 same downloads. The Play controls use MP4 previews rendered directly by the supplied Python
 programs. Downloaded scripts run locally and require Python, NumPy, and Pygame. Install the
 dependencies with `python -m pip install numpy pygame`, then run a downloaded script with
-`python filename.py`. Run `python filename.py --help` for its available options.
+`python filename.py`. Selecting Play opens the video fullscreen when the browser permits it.
+If fullscreen is blocked, use the video's fullscreen control. Run `python filename.py --help`
+for its available options.
 
 ## Deploy to Vercel
 
