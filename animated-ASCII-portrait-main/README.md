@@ -30,6 +30,12 @@ scenes. The artwork is generated locally in the browser with JavaScript; there a
 art libraries, image assets, installs, or sign-in requirements. Pick a scene, change its character
 set and motion speed, pause it, or copy the current frame.
 
+After signing in, select **Flower Animations** on the portrait page to download Opal Tulips,
+Moonlit Sakura, Glowing Lilies, Tulip Bouquet, or Love Heart. The ASCII Art page also offers the
+same downloads. These scripts run locally rather than in the browser and require Python, NumPy,
+and Pygame. Install the dependencies with `python -m pip install numpy pygame`, then run a
+downloaded script with `python filename.py`. Run `python filename.py --help` for its available options.
+
 ## Deploy to Vercel
 
 This is a static site: there is no build step or package install. The repository-root

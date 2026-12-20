@@ -55,6 +55,16 @@ select:focus { border-color: #e995b1; box-shadow: 0 0 0 3px #e995b122; }
 .scene-card[aria-pressed="true"] { border-color: #e995b1; background: #211922; }
 .scene-card-title { color: #f2edf1; font-size: 13px; font-weight: 650; }
 .scene-card-description { color: #96919f; font-size: 10px; line-height: 1.5; }
+.python-section { padding-top: 70px; }
+.python-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.python-card { display: flex; min-height: 126px; align-items: center; justify-content: space-between; gap: 18px; padding: 18px; border: 1px solid #2e2c36; border-radius: 12px; background: #111219; }
+.python-card h3 { margin: 0; color: #f2edf1; font-size: 14px; }
+.python-card p { margin: 7px 0 0; color: #96919f; font-size: 11px; line-height: 1.55; }
+.download-button { flex: 0 0 auto; padding: 10px 13px; border: 1px solid #e995b1; border-radius: 999px; background: #e995b1; color: #21131a; font-size: 10px; font-weight: 700; text-decoration: none; transition: background 140ms ease, transform 140ms ease; }
+.download-button:hover { transform: translateY(-1px); background: #f2b5c8; }
+.download-button:focus-visible { outline: 2px solid #f4f0e9; outline-offset: 3px; }
+.python-note { margin: 16px 0 0; color: #8f8a98; font-size: 11px; line-height: 1.8; }
+.python-note code { padding: 2px 5px; border-radius: 4px; background: #191a23; color: #d6a5b7; font: 10px ui-monospace, Consolas, monospace; }
 footer { margin-top: 48px; padding: 20px 0 30px; border-top: 1px solid #282732; color: #807c89; font-size: 10px; }
 
 @media (max-width: 760px) {
@@ -70,11 +80,14 @@ footer { margin-top: 48px; padding: 20px 0 30px; border-top: 1px solid #282732; 
   .scene-section { padding-top: 52px; }
   .section-heading { align-items: flex-start; flex-direction: column; gap: 9px; }
   .scene-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .python-section { padding-top: 52px; }
+  .python-list { grid-template-columns: 1fr; }
 }
 @media (max-width: 420px) {
   .header-mark { font-size: 8px; }
   .action-row { flex-wrap: wrap; }
   .action-button { flex: 1; padding: 0 8px; }
+  .python-card { align-items: flex-start; flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }

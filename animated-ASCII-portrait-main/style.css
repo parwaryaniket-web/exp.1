@@ -187,6 +187,55 @@ body[data-theme="paper"] #ascii-library-link {
   background: rgba(255, 255, 255, 0.86);
   color: #292929;
 }
+#flower-downloads-toggle {
+  position: fixed;
+  z-index: 2;
+  left: max(148px, calc(env(safe-area-inset-left) + 148px));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  background: rgba(15, 15, 15, 0.78);
+  color: #fff;
+  cursor: pointer;
+  font: 12px/1.2 Arial, Helvetica, sans-serif;
+  backdrop-filter: blur(8px);
+}
+#flower-downloads-toggle[hidden] { display: none; }
+body[data-theme="paper"] #flower-downloads-toggle {
+  border-color: rgba(35, 35, 35, 0.18);
+  background: rgba(255, 255, 255, 0.86);
+  color: #292929;
+}
+.flower-downloads {
+  width: min(680px, calc(100% - 32px));
+  max-height: min(82vh, 760px);
+  padding: 24px;
+  border: 1px solid #47404d;
+  border-radius: 18px;
+  background: #111219;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+  color: #f4f0e9;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.flower-downloads[open] { display: flex; flex-direction: column; gap: 16px; }
+.flower-downloads::backdrop { background: rgba(5, 5, 8, 0.78); backdrop-filter: blur(4px); }
+.flower-downloads-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.flower-downloads-eyebrow { margin: 0 0 8px; color: #e995b1; font-size: 9px; font-weight: 700; letter-spacing: 0.18em; }
+.flower-downloads h2 { margin: 0; font-size: clamp(20px, 5vw, 27px); letter-spacing: -0.045em; }
+.flower-downloads-intro, .flower-downloads-note { margin: 0; color: #aaa5b1; font-size: 12px; line-height: 1.65; }
+.flower-download-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; overflow-y: auto; }
+.flower-download-card { display: flex; min-height: 92px; align-items: center; justify-content: space-between; gap: 10px; padding: 13px; border: 1px solid #302d38; border-radius: 11px; background: #181820; }
+.flower-download-card h3 { margin: 0; color: #f2edf1; font-size: 12px; }
+.flower-download-card p { margin: 6px 0 0; color: #96919f; font-size: 10px; line-height: 1.45; }
+.flower-download-card a { flex: 0 0 auto; padding: 8px 10px; border: 1px solid #e995b1; border-radius: 999px; background: #e995b1; color: #21131a; font-size: 10px; font-weight: 700; text-decoration: none; }
+.flower-download-card a:hover { background: #f2b5c8; }
+.flower-downloads-note code { padding: 2px 5px; border-radius: 4px; background: #191a23; color: #d6a5b7; font: 10px ui-monospace, Menlo, monospace; }
+.flower-downloads-close { flex: 0 0 auto; padding: 8px 11px; border: 1px solid #3a3743; border-radius: 999px; background: #191a23; color: #d9d4df; cursor: pointer; font: 11px/1 Arial, Helvetica, sans-serif; }
+.flower-downloads-close:hover { background: #22212c; }
 
 #theme-toggle {
   position: fixed;
@@ -274,3 +323,9 @@ body[data-theme="paper"] #account-controls {
   color: #292929;
 }
 body[data-theme="paper"] #sign-out { background: rgba(0, 0, 0, 0.08); }
+
+@media (max-width: 520px) {
+  .flower-downloads { padding: 19px; }
+  .flower-download-list { grid-template-columns: 1fr; }
+  .flower-download-card { min-height: 80px; }
+}

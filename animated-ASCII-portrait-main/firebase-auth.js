@@ -29,6 +29,9 @@ const signedInAs = document.getElementById("signed-in-as");
 const signOutButton = document.getElementById("sign-out");
 const welcome = document.getElementById("welcome");
 const toast = document.getElementById("toast");
+const flowerDownloadsButton = document.getElementById("flower-downloads-toggle");
+const flowerDownloads = document.getElementById("flower-downloads");
+const closeFlowerDownloadsButton = document.getElementById("flower-downloads-close");
 
 window.PORTRAIT_AUTH_USER = null;
 
@@ -58,6 +61,8 @@ function updateAuthState(user) {
   if (photoPicker) photoPicker.disabled = !user;
   if (videoPicker) videoPicker.disabled = !user;
   accountControls.hidden = !user;
+  flowerDownloadsButton.hidden = !user;
+  if (!user && flowerDownloads.open) flowerDownloads.close();
   signedInAs.textContent = user ? `Signed in as ${user.displayName || user.email || "Google account"}` : "";
   authStatus.textContent = user
     ? `Welcome, ${user.displayName || user.email || "Google user"}. Open a photo or video when you're ready.`
@@ -86,3 +91,6 @@ signOutButton.addEventListener("click", async () => {
     signOutButton.disabled = false;
   }
 });
+
+flowerDownloadsButton.addEventListener("click", () => flowerDownloads.showModal());
+closeFlowerDownloadsButton.addEventListener("click", () => flowerDownloads.close());
